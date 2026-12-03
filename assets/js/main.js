@@ -338,7 +338,14 @@ const observer = new IntersectionObserver((entries) => {
     tabLinks.forEach((l) => {
       const on = l.getAttribute("href") === "#" + en.target.id;
       l.classList.toggle("is-active", on);
-      if (on) l.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (on) {
+        // rola só a barra de abas na horizontal, sem mexer na rolagem da página
+        const bar = l.parentElement;
+        const left = l.offsetLeft - bar.offsetLeft;
+        if (left < bar.scrollLeft || left + l.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+          bar.scrollTo({ left: left - 24, behavior: "smooth" });
+        }
+      }
     });
   });
 }, { rootMargin: "-35% 0px -60% 0px" });

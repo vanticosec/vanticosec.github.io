@@ -128,18 +128,6 @@ kbd {
 .hero__meta { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font-size: 14px; color: var(--color-muted); }
 .hero__meta li { display: flex; align-items: center; gap: 6px; }
 
-.status-pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 14px; border-radius: 9999px; font-size: 14px; font-weight: 500;
-  background: #fff; border: 1px solid var(--color-border); color: var(--color-text-dark);
-  box-shadow: var(--shadow-1);
-}
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22a447; animation: pulse 2s infinite; }
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(34, 164, 71, .45); }
-  70% { box-shadow: 0 0 0 7px rgba(34, 164, 71, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(34, 164, 71, 0); }
-}
 
 /* ---------- Abas fixas ---------- */
 .tabs {

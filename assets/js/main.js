@@ -27,10 +27,12 @@ const DOCS = [
   { id: "pentest-aplicacao", cat: "Testes de intrusão", title: "Pentest de aplicação 2026", desc: "Carta de atestação", restricted: true },
   { id: "caiq", cat: "Questionários", title: "Questionário Lorem (CAIQ)", desc: "Respostas padronizadas", restricted: true },
   { id: "questionario-seguranca", cat: "Questionários", title: "Questionário de segurança", desc: "Modelo preenchido", restricted: true },
-  { id: "politica-privacidade", cat: "Privacidade", title: "Política de privacidade", desc: "Lorem ipsum dolor sit amet", restricted: false },
+  { id: "politica-privacidade", cat: "Privacidade", title: "Política de privacidade", desc: "Publicada em vantico.com.br", restricted: false, url: "https://vantico.com.br/politica-de-privacidade" },
+  { id: "termos-de-uso", cat: "Privacidade", title: "Termos de uso", desc: "Publicados em vantico.com.br", restricted: false, url: "https://vantico.com.br/termos-de-uso" },
   { id: "dpa", cat: "Privacidade", title: "Acordo de tratamento de dados (DPA)", desc: "Modelo padrão", restricted: false },
   { id: "politica-seguranca", cat: "Políticas", title: "Política de segurança da informação", desc: "Versão resumida", restricted: true },
   { id: "plano-continuidade", cat: "Políticas", title: "Plano de continuidade de negócios", desc: "Lorem ipsum dolor sit amet", restricted: true },
+  { id: "politica-vdp", cat: "Políticas", title: "Política de divulgação de vulnerabilidades (VDP)", desc: "Publicada em vantico.com.br", restricted: false, url: "https://vantico.com.br/politica-de-divulgacao-de-vulnerabilidade" },
   { id: "resposta-incidentes", cat: "Políticas", title: "Plano de resposta a incidentes", desc: "Consectetur adipiscing elit", restricted: true },
 ];
 
@@ -77,11 +79,11 @@ const UPDATES = [
 ];
 
 const FAQ = [
-  { q: "Onde posso acompanhar a disponibilidade dos serviços?", a: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." },
+  { q: "Onde posso acompanhar a disponibilidade dos serviços?", a: "Na nossa página de status: status.vantico.com.br. Lorem ipsum dolor sit amet, consectetur adipiscing elit." },
   { q: "Como solicito o relatório Tipo II?", a: "Clique em “Solicitar acesso”, selecione o documento e aceite o NDA. Lorem ipsum dolor sit amet." },
   { q: "Os dados são armazenados no Brasil?", a: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat." },
   { q: "Vocês usam dados de clientes para treinar IA?", a: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur." },
-  { q: "Como reportar uma vulnerabilidade?", a: "Excepteur sint occaecat cupidatat non proident. Consulte nossa Política de VDP ou envie um e-mail para o time de segurança." },
+  { q: "Como reportar uma vulnerabilidade?", a: "Excepteur sint occaecat cupidatat non proident. Consulte nossa Política de VDP em vantico.com.br ou envie um e-mail para security@vantico.com.br." },
 ];
 
 /* -------------------------------------------------------------- */
@@ -95,6 +97,7 @@ const ICON = {
   file: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
   lock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   download: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>',
+  external: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>',
 };
 
@@ -144,7 +147,9 @@ function renderDocs() {
               </span>
               ${d.restricted
                 ? `<button class="doc__action" data-request="${d.id}">${ICON.lock} Solicitar</button>`
-                : `<a class="doc__action doc__action--public" href="#" onclick="return false">${ICON.download} Baixar</a>`}
+                : d.url
+                  ? `<a class="doc__action doc__action--public" href="${esc(d.url)}" target="_blank" rel="noopener">${ICON.external} Abrir</a>`
+                  : `<a class="doc__action doc__action--public" href="#" onclick="return false">${ICON.download} Baixar</a>`}
             </li>`).join("")}
         </ul>
       </div>`;
@@ -236,7 +241,6 @@ function closeModal(m) {
 $$(".modal").forEach((m) => m.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeModal(m); }));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $$(".modal").filter((m) => !m.hidden).forEach(closeModal);
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
 });
 
 /* Solicitar acesso (com seleção de documentos) */
@@ -253,82 +257,17 @@ function openRequest(docId) {
 }
 document.addEventListener("click", (e) => {
   const r = e.target.closest("[data-request]");
-  if (r) { openRequest(r.dataset.request || null); return; }
-  if (e.target.closest("[data-subscribe]")) {
-    $("#subscribe-form").reset();
-    $("#subscribe-form").hidden = false;
-    $("#subscribe-done").hidden = true;
-    openModal("#subscribe-modal");
-  }
+  if (r) openRequest(r.dataset.request || null);
 });
 $("#request-form").addEventListener("submit", (e) => {
   e.preventDefault();
   $("#request-form").hidden = true;
   $("#request-done").hidden = false;
 });
-$("#subscribe-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  $("#subscribe-form").hidden = true;
-  $("#subscribe-done").hidden = false;
-});
 
 /* Abrir solicitação via link: ?solicitar=<id-do-documento> */
 const qs = new URLSearchParams(location.search).get("solicitar");
 if (qs !== null) openRequest(qs || null);
-
-/* -------------------- Busca ⌘K -------------------- */
-const INDEX = [
-  ...DOCS.map((d) => ({ kind: "Documento", title: d.title, sub: d.cat, target: `#doc-${d.id}` })),
-  ...CONTROLS.flatMap((g) => g.items.map((i) => ({ kind: "Controle", title: i, sub: g.cat, target: "#controles" }))),
-  ...COMPLIANCE.map((c) => ({ kind: "Conformidade", title: c.name, sub: c.label, target: "#conformidade" })),
-  ...SUBPROCESSORS.map((s) => ({ kind: "Subprocessador", title: s.name, sub: s.purpose, target: "#subprocessadores" })),
-  ...FAQ.map((f, i) => ({ kind: "FAQ", title: f.q, sub: "Pergunta frequente", target: `#faq-${i}` })),
-];
-let selected = 0;
-let results = [];
-function openSearch() {
-  $("#search-input").value = "";
-  renderSearch();
-  openModal("#search-modal");
-}
-function renderSearch() {
-  const q = $("#search-input").value.trim().toLowerCase();
-  results = (q ? INDEX.filter((r) => (r.title + " " + r.sub + " " + r.kind).toLowerCase().includes(q)) : INDEX).slice(0, 8);
-  selected = 0;
-  $("#search-results").innerHTML = results.length
-    ? results.map((r, i) => `
-        <li class="${i === 0 ? "is-selected" : ""}" data-i="${i}">
-          <span class="palette__kind">${esc(r.kind)}</span>
-          <span class="palette__title">${esc(r.title)}</span>
-          <span class="palette__sub">${esc(r.sub)}</span>
-        </li>`).join("")
-    : `<li class="palette__empty">Nenhum resultado.</li>`;
-}
-function goTo(r) {
-  if (!r) return;
-  closeModal($("#search-modal"));
-  const el = $(r.target);
-  if (!el) return;
-  if (el.tagName === "DETAILS") el.open = true;
-  el.scrollIntoView({ behavior: "smooth", block: "center" });
-  el.classList.add("flash");
-  setTimeout(() => el.classList.remove("flash"), 1600);
-}
-$("#search-open").addEventListener("click", openSearch);
-$("#search-input").addEventListener("input", renderSearch);
-$("#search-input").addEventListener("keydown", (e) => {
-  if (!results.length) return;
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    selected = (selected + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length;
-    $$("#search-results li").forEach((li, i) => li.classList.toggle("is-selected", i === selected));
-  }
-  if (e.key === "Enter") goTo(results[selected]);
-});
-$("#search-results").addEventListener("click", (e) => {
-  const li = e.target.closest("[data-i]");
-  if (li) goTo(results[+li.dataset.i]);
-});
 
 /* -------------------- Aba ativa -------------------- */
 const tabLinks = $$("#tabs a");
@@ -351,4 +290,3 @@ const observer = new IntersectionObserver((entries) => {
 }, { rootMargin: "-35% 0px -60% 0px" });
 $$(".page section[id]").forEach((s) => observer.observe(s));
 
-$("#year").textContent = new Date().getFullYear();
